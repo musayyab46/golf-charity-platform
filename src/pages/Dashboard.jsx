@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import ScoreEntry from '../components/ScoreEntry'
 import ScoreList from '../components/ScoreList'
 import toast from 'react-hot-toast'
+import {Link } from 'react-router-dom'
 
 export default function Dashboard() {
   const { user, profile } = useAuth()
@@ -286,15 +287,18 @@ export default function Dashboard() {
           <h2 style={{ marginTop: 0, marginBottom: 0, fontSize: '1.15rem' }}>
             Recent Draws
           </h2>
-          <a
-            href="/draws"
-            style={{
-              color: '#534AB7', textDecoration: 'none',
-              fontSize: '0.9rem', fontWeight: 500
-            }}
-          >
-            View all →
-          </a>
+         <Link to="/draws"
+         style={{
+    display: 'inline-block',
+    padding: '0.5rem 1.2rem',
+    borderRadius: '6px',
+    backgroundColor: '#534AB7',
+    color: 'white',
+    textDecoration: 'none',
+    fontSize: '0.85rem',
+    fontWeight: 500
+  }}
+           >View All</Link>
         </div>
 
         <div style={{

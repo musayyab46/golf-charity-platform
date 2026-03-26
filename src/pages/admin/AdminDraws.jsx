@@ -202,35 +202,95 @@ export default function AdminDraws() {
     return Array.from(numbers)
   }
 
-  async function generateWeightedDraw(userIds) {
-    const { data: scores } = await supabase
-      .from('scores')
-      .select('value')
-      .in('user_id', userIds)
+  // async function generateWeightedDraw(userIds) {
+  //   const { data: scores } = await supabase
+  //     .from('scores')
+  //     .select('value')
+  //     .in('user_id', userIds)
 
-    if (!scores || scores.length === 0) return generateRandomDraw()
+  //   if (!scores || scores.length === 0) return generateRandomDraw()
 
-    const freq = {}
-    for (const s of scores) {
-      freq[s.value] = (freq[s.value] || 0) + 1
-    }
+  //   const freq = {}
+  //   for (const s of scores) {
+  //     freq[s.value] = (freq[s.value] || 0) + 1
+  //   }
 
-    const pool = []
-    for (const value in freq) {
-      for (let i = 0; i < freq[value]; i++) {
-        pool.push(Number(value))
-      }
-    }
+  //   const pool = []
+  //   for (const value in freq) {
+  //     for (let i = 0; i < freq[value]; i++) {
+  //       pool.push(Number(value))
+  //     }
+  //   }
 
-    const picked = new Set()
-    while (picked.size < 5) {
-      const random = pool[Math.floor(Math.random() * pool.length)]
-      picked.add(random)
-    }
+  //   const picked = new Set()
+  //   while (picked.size < 5) {
+  //     const random = pool[Math.floor(Math.random() * pool.length)]
+  //     picked.add(random)
+  //   }
 
-    return Array.from(picked)
+  //   return Array.from(picked)
+  // }
+async function generateWeightedDraw(userIds) {
+  // 1. Guard for empty userIds
+  if (!userIds || userIds.length === 0) {
+    return generateRandomDraw()
   }
 
+  // 2. Fetch scores safely
+  const { data: scores, error } = await supabase
+    .from('scores')
+    .select('value')
+    .in('user_id', userIds)
+
+  if (error || !scores || scores.length === 0) {
+    console.error('Error fetching scores:', error)
+    return generateRandomDraw()
+  }
+
+  // 3. Build frequency map safely
+  const freq = {}
+  for (const s of scores) {
+    if (s.value != null) {
+      freq[s.value] = (freq[s.value] || 0) + 1
+    }
+  }
+
+  // 4. Build weighted pool
+  const pool = []
+  for (const value in freq) {
+    for (let i = 0; i < freq[value]; i++) {
+      pool.push(Number(value))
+    }
+  }
+
+  // 5. If pool is empty → fallback
+  if (pool.length === 0) {
+    return generateRandomDraw()
+  }
+
+  // 6. Ensure enough unique values
+  const uniqueValues = [...new Set(pool)]
+  if (uniqueValues.length < 5) {
+    return generateRandomDraw()
+  }
+
+  // 7. Pick 5 unique numbers safely
+  const picked = new Set()
+  let attempts = 0
+
+  while (picked.size < 5 && attempts < 100) {
+    const random = pool[Math.floor(Math.random() * pool.length)]
+    picked.add(random)
+    attempts++
+  }
+
+  // 8. Final safety fallback
+  if (picked.size < 5) {
+    return generateRandomDraw()
+  }
+
+  return Array.from(picked)
+}
   return (
     <div>
       <h1 style={{ marginBottom: '0.25rem' }}>Draw management</h1>
